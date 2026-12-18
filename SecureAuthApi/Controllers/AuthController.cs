@@ -122,7 +122,9 @@ namespace SecureAuthApi.Controllers
             {
                 id = user.Id,
                 fullName = user.FullName,
-                email = user.Email
+                email = user.Email,
+                hasFullAccess = false,
+                isAdmin = false
             });
         }
 
@@ -177,7 +179,9 @@ namespace SecureAuthApi.Controllers
             {
                 id = user.Id,
                 fullName = user.FullName,
-                email = user.Email
+                email = user.Email,
+                hasFullAccess = user.FullAccessGrantedAtUtc != null,
+                isAdmin = await _userManager.IsInRoleAsync(user, AdminOptions.RoleName)
             });
         }
 
@@ -202,7 +206,10 @@ public async Task<IActionResult> GetCurrentUser()
     {
         id = user.Id,
         fullName = user.FullName,
-        email = user.Email
+        email = user.Email,
+        hasFullAccess = user.FullAccessGrantedAtUtc != null,
+        // From the login cookie, so it matches what the Admin endpoints check.
+        isAdmin = User.IsInRole(AdminOptions.RoleName)
     });
 }
 

@@ -179,3 +179,11 @@ C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\obj\Debug\net10.0\refint\Secure
 C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\obj\Debug\net10.0\SecureAuthApi.pdb
 C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\obj\Debug\net10.0\SecureAuthApi.genruntimeconfig.cache
 C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\obj\Debug\net10.0\ref\SecureAuthApi.dll
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\obj\Debug\net10.0\SecureAuthApi.sourcelink.json
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\appsettings.videos-section.json
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\AWSSDK.Core.dll
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\AWSSDK.Extensions.Numerics.dll
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\AWSSDK.S3.dll
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\System.IO.Hashing.dll
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\appsettings.externalauth-section.json
+C:\Users\BUGA\Desktop\React\my-app\SecureAuthApi\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll

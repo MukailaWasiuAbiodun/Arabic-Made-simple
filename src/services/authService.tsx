@@ -15,10 +15,31 @@ interface UserResponse {
   id: string;
   fullName: string;
   email: string;
+  hasFullAccess: boolean;
+  isAdmin: boolean;
 }
 
 interface MessageResponse {
   title: string;
+}
+
+export interface PaymentInfo {
+  hasFullAccess: boolean;
+  priceNaira: number;
+  productName: string;
+}
+
+interface InitializePaymentResponse {
+  reference: string;
+  authorizationUrl: string;
+}
+
+export interface ConfirmPaymentResponse {
+  reference: string;
+  status: "Pending" | "Paid" | "Failed" | "NeedsReview";
+  amountNaira: number;
+  paidAtUtc: string | null;
+  hasFullAccess: boolean;
 }
 
 async function getErrorMessage(
@@ -56,14 +77,16 @@ async function getCsrfToken(): Promise<string> {
   return data.requestToken;
 }
 
-async function postProtectedRequest<T = unknown>(
+// Sends a POST/PUT/DELETE with the login cookie and a CSRF token.
+export async function sendProtectedRequest<T = unknown>(
+  method: "POST" | "PUT" | "DELETE",
   endpoint: string,
   body?: unknown
 ): Promise<T> {
   const csrfToken = await getCsrfToken();
 
   const response = await fetch(`${API_URL}${endpoint}`, {
-    method: "POST",
+    method,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -81,6 +104,37 @@ async function postProtectedRequest<T = unknown>(
   }
 
   return response.json();
+}
+
+async function postProtectedRequest<T = unknown>(
+  endpoint: string,
+  body?: unknown
+): Promise<T> {
+  return sendProtectedRequest<T>("POST", endpoint, body);
+}
+
+// Sends a GET with the login cookie.
+export async function getJson<T>(endpoint: string): Promise<T> {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new ApiRequestError(await getErrorMessage(response), response.status);
+  }
+
+  return response.json();
+}
+
+// An error that remembers the HTTP status (e.g. 403 = locked video).
+export class ApiRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 export const authService = {
@@ -136,7 +190,34 @@ export const authService = {
     );
   },
 
-  async getCurrentUser() {
+  // ---------- Payments (one-time lifetime access) ----------
+
+  async getPaymentInfo(): Promise<PaymentInfo> {
+    const response = await fetch(`${API_URL}/api/payments/info`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response));
+    }
+
+    return response.json();
+  },
+
+  async initializePayment(): Promise<InitializePaymentResponse> {
+    return postProtectedRequest<InitializePaymentResponse>(
+      "/api/payments/initialize"
+    );
+  },
+
+  async confirmPayment(reference: string): Promise<ConfirmPaymentResponse> {
+    return postProtectedRequest<ConfirmPaymentResponse>(
+      `/api/payments/${encodeURIComponent(reference)}/confirm`
+    );
+  },
+
+  async getCurrentUser(): Promise<UserResponse | null> {
     const response = await fetch(`${API_URL}/api/auth/me`, {
       method: "GET",
       credentials: "include",
@@ -153,6 +234,19 @@ export const authService = {
     }
 
     return response.json();
+  },
+
+  // "Continue with Google" / "Sign in with Apple": sends the provider's ID token to the API.
+  async externalLogin(
+    provider: "google" | "apple",
+    idToken: string,
+    fullName?: string
+  ): Promise<UserResponse> {
+    return postProtectedRequest<UserResponse>("/api/auth/external", {
+      provider,
+      idToken,
+      fullName,
+    });
   },
 
   async logout(): Promise<unknown> {

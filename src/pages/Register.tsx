@@ -1,7 +1,7 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import SocialLogin from "../components/SocialLogin/SocialLogin";
 
 export default function Register() {
   const { register } = useAuth();
@@ -22,7 +22,7 @@ export default function Register() {
   ) {
     try {
       await register(fullName, email, password);
-      navigate("/dashboard", { replace: true });
+      navigate("/", { replace: true });
     } catch (error) {
       console.error(error);
 
@@ -101,7 +101,7 @@ export default function Register() {
           </div>
 
           <div>
-            
+
             <label htmlFor="confirmPassword">
               Confirm Password
             </label>
@@ -125,6 +125,9 @@ export default function Register() {
             {loading ? "Creating Account..." : "Register"}
           </button>
         </form>
+
+        {/* Continue with Google / Sign in with Apple */}
+        <SocialLogin />
 
         <p>
           Already have an account?{" "}

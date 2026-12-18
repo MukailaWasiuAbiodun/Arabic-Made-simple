@@ -1,13 +1,16 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import SetNewPassword from "./pages/SetNewPassword";
+import Home from "./pages/Home/Home";
+import Player from "./pages/Player/Player";
+import PaymentCallback from "./pages/PaymentCallback";
+import AdminVideos from "./pages/Admin/AdminVideos";
 
 
 function App() {
@@ -24,19 +27,25 @@ function App() {
           {/* Must match Frontend:ResetPasswordUrl in the API's appsettings.json */}
           <Route path="/reset-password" element={<SetNewPassword />} />
 
-          {/* Protected routes */}
+          {/* Protected routes (must be signed in) */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/dashboard"
-              element={<Dashboard />}
-            />
+            {/* Landing page: free sample + locked videos until payment */}
+            <Route path="/" element={<Home />} />
+
+            {/* /player/sample is free; every other id needs payment (checked in Player) */}
+            <Route path="/player/:id" element={<Player />} />
+
+            {/* Must match Paystack:CallbackUrl in the API's appsettings.json */}
+            <Route path="/payment/callback" element={<PaymentCallback />} />
+
+            {/* Upload and manage your lesson videos (admins only, checked in the page and the API) */}
+            <Route path="/admin" element={<AdminVideos />} />
+
+            {/* Old protected page now goes to the landing page */}
+            <Route path="/dashboard" element={<Navigate to="/" replace />} />
           </Route>
 
-          {/* Default route */}
-          <Route
-            path="/"
-            element={<Login />}
-          />
+          <Route path="*" element={<Navigate to="/" replace />} />
 
         </Routes>
       </AuthProvider>

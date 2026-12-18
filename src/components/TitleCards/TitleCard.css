@@ -1,0 +1,199 @@
+.titlecards{
+    margin-top: 30px;
+    margin-bottom: 3px ;
+}
+
+.titlecards h2{
+
+    margin-bottom: 0px;
+}
+
+.card-list{
+    display: flex;
+    gap: 10px;
+    overflow-x: scroll;
+
+}
+.card-list::-webkit-scrollbar{
+    display: none;  }
+
+.card-list img{
+    width:140px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.card-list .card{
+    position: relative ;
+}
+
+.card-list .card p{
+    position: absolute;
+    bottom: 10px;
+    right:10px;
+    text-decoration: none;
+    color: white;
+
+}
+
+/* ===== Own lesson videos ===== */
+
+.card-list .card{
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.card-list .card-placeholder{
+    width: 140px;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #2a2a2a, #111);
+    color: #777;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.card-list .card p{
+    max-width: 85%;
+    font-size: 13px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.card-list .card .free-badge{
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #e50914;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.titlecards .empty-row{
+    color: #808080;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* ===== Locked cards (before payment) ===== */
+
+.card-list .card.locked{
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.card-list .card.locked img{
+    filter: grayscale(70%) brightness(45%);
+    transition: filter 0.2s;
+}
+
+.card-list .card.locked:hover img{
+    filter: grayscale(40%) brightness(60%);
+}
+
+.card-list .card.locked .lock-badge{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 26px;
+    pointer-events: none;
+}
+
+@media (max-width: 800px) {
+    .card-list img{
+        width:100px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .titlecards{
+        margin-top: 20px;
+        margin-bottom: 0px ;
+    }
+
+    .titlecards h2{
+        font-size: 20px;
+        margin-bottom: 0px;
+    }
+
+    .card-list{
+        gap: 6px;
+    }
+
+    .card-list .card p{
+        font-size: 10px;
+        bottom: 6px;
+        right:6px;
+    }
+
+    .card-list .card{
+        position: relative ;
+    }
+
+    .card-list img{
+        width:100px;
+        border-radius: 4px;
+        cursor: pointer;}
+
+        .card-list p{
+            font-size:12px ;
+        }
+
+    .card-list .card.locked .lock-badge{
+        font-size: 18px;
+    }
+
+    .card-list .card-placeholder{
+        width: 100px;
+    }
+}
+
+
+@media (max-width: 500px) {
+    .card-list img{
+        width:165px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+
+    .titlecards h2{
+        font-size: 15px;
+        margin-bottom: 0px;
+    }
+
+    .card-list{
+        gap: 6px;
+    }
+
+    .card-list .card p{
+        font-size: 10px;
+        bottom: 6px;
+        right:6px;
+    }
+
+    .card-list .card{
+        position: relative ;
+    }
+
+    .card-list img{
+        width:100px;
+        border-radius: 4px;
+        cursor: pointer;}
+
+        .card-list p{
+            font-size:10px ;
+        }
+}

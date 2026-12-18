@@ -1,10 +1,16 @@
+using System.Net.Http.Headers;
+using Amazon;
+using Amazon.Runtime;
+using Amazon.S3;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SecureAuthApi.Data;
 using SecureAuthApi.Models;
+using SecureAuthApi.Paystack;
 using SecureAuthApi.Services;
 using SecureAuthApi.Settings;
 
@@ -72,6 +78,86 @@ builder.Services
 builder.Services.AddScoped<IMailSender, MailKitMailSender>();
 
 // ==========================================
+// 2d. PAYSTACK (ONE-TIME LIFETIME ACCESS)
+// ==========================================
+// Secret key comes from user secrets locally:
+//   dotnet user-secrets set "Paystack:SecretKey" "sk_test_..."
+// and from the environment variable Paystack__SecretKey on a server.
+
+builder.Services
+    .AddOptions<PaystackOptions>()
+    .Bind(builder.Configuration.GetSection(PaystackOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddHttpClient<PaystackClient>((sp, http) =>
+{
+    var paystack = sp.GetRequiredService<IOptions<PaystackOptions>>().Value;
+
+    http.BaseAddress = new Uri(paystack.BaseUrl.TrimEnd('/') + "/");
+    http.DefaultRequestHeaders.Authorization =
+        new AuthenticationHeaderValue("Bearer", paystack.SecretKey);
+    http.Timeout = TimeSpan.FromSeconds(30);
+});
+
+builder.Services.AddScoped<PaymentService>();
+
+// ==========================================
+// 2e. LESSON VIDEOS (PRIVATE AMAZON S3 BUCKET)
+// ==========================================
+// Access keys come from user secrets locally:
+//   dotnet user-secrets set "VideoStorage:AccessKeyId" "AKIA..."
+//   dotnet user-secrets set "VideoStorage:SecretAccessKey" "..."
+// and from VideoStorage__AccessKeyId / VideoStorage__SecretAccessKey on a server.
+
+builder.Services
+    .AddOptions<VideoStorageOptions>()
+    .Bind(builder.Configuration.GetSection(VideoStorageOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services
+    .AddOptions<AdminOptions>()
+    .Bind(builder.Configuration.GetSection(AdminOptions.SectionName));
+
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var storage = sp.GetRequiredService<IOptions<VideoStorageOptions>>().Value;
+    var credentials = new BasicAWSCredentials(storage.AccessKeyId, storage.SecretAccessKey);
+
+    // Amazon S3 itself: just the region.
+    if (string.IsNullOrWhiteSpace(storage.ServiceUrl))
+    {
+        return new AmazonS3Client(credentials, RegionEndpoint.GetBySystemName(storage.Region));
+    }
+
+    // Any other S3-compatible provider (Cloudflare R2, Backblaze B2, ...).
+    // (AWSSDK v4 always signs with Signature Version 4, which R2 and B2 need.)
+    return new AmazonS3Client(credentials, new AmazonS3Config
+    {
+        ServiceURL = storage.ServiceUrl,
+        AuthenticationRegion = storage.Region,
+        ForcePathStyle = true,
+        // Newer SDKs add extra checksum headers by default that some providers reject.
+        RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+        ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
+    });
+});
+
+builder.Services.AddScoped<VideoStorageService>();
+
+// ==========================================
+// 2f. SIGN IN WITH GOOGLE / APPLE
+// ==========================================
+// Client IDs (public, not secret) come from "ExternalAuth" in appsettings.json.
+
+builder.Services
+    .AddOptions<ExternalAuthOptions>()
+    .Bind(builder.Configuration.GetSection(ExternalAuthOptions.SectionName));
+
+builder.Services.AddSingleton<ExternalTokenValidator>();
+
+// ==========================================
 // 2c. RATE LIMITING (FORGOT / RESET PASSWORD)
 // ==========================================
 // 5 requests per IP every 15 minutes, to stop email flooding
@@ -88,6 +174,18 @@ builder.Services.AddRateLimiter(options =>
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0
+            }));
+
+    // Google / Apple sign-in: 20 per IP every 15 minutes.
+    options.AddPolicy("external-login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(15),
                 QueueLimit = 0
             }));
@@ -168,6 +266,9 @@ builder.Services.AddControllers();
 // ==========================================
 
 var app = builder.Build();
+
+// Give the "Admin" role to the emails listed under "Admin:Emails".
+await AdminRoleSeeder.SeedAsync(app.Services);
 
 // ==========================================
 // 8. MIDDLEWARE PIPELINE

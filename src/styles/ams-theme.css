@@ -1,0 +1,14 @@
+/* Global look of the Arabic Made Simple pages (was index.css in the AMS project).
+   The Love Light / Poppins fonts are loaded by a <link> in index.html. */
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    background-color: black;
+    color: white;
+    font-family: 'poppins', sans-serif;
+}

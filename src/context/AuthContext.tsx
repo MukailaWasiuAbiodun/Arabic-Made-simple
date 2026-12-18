@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -13,6 +12,10 @@ export interface User {
   id: string;
   fullName: string;
   email: string;
+  // true once a Paystack payment has been confirmed
+  hasFullAccess: boolean;
+  // true for emails listed under "Admin:Emails" in the API's appsettings.json
+  isAdmin: boolean;
 }
 
 interface AuthContextType {
@@ -20,6 +23,11 @@ interface AuthContextType {
   loading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithProvider: (
+    provider: "google" | "apple",
+    idToken: string,
+    fullName?: string
+  ) => Promise<void>;
   register: (
     fullName: string,
     email: string,
@@ -35,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore an existing authenticated session on application startup.
+  // Re-reads the user (including hasFullAccess) from the API.
   async function refreshUser() {
     try {
       const currentUser = await authService.getCurrentUser();
@@ -73,6 +81,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Google / Apple sign-in (creates the account on first use).
+  async function loginWithProvider(
+    provider: "google" | "apple",
+    idToken: string,
+    fullName?: string
+  ) {
+    const authenticatedUser = await authService.externalLogin(provider, idToken, fullName);
+    setUser(authenticatedUser);
+  }
+
   async function login(email: string, password: string) {
     const authenticatedUser = await authService.login(email, password);
     setUser(authenticatedUser);
@@ -102,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     isAuthenticated: user !== null,
     login,
+    loginWithProvider,
     register,
     logout,
     refreshUser,
