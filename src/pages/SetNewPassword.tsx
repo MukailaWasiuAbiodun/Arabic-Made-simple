@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { authService } from "../services/authService";
+import AuthLayout from "../components/AuthLayout/AuthLayout";
+import PasswordField from "../components/AuthLayout/PasswordField";
 
 // Opened from the link in the password reset email:
 // /reset-password?email=...&token=...
@@ -46,7 +48,7 @@ export default function SetNewPassword() {
       setNewPassword("");
       setConfirmPassword("");
 
-      // Send the user to login after a short pause.
+      // Send the user to sign in after a short pause.
       setTimeout(() => navigate("/login", { replace: true }), 3000);
     } catch (error) {
       console.error(error);
@@ -64,84 +66,73 @@ export default function SetNewPassword() {
   // Link opened without email/token (e.g. typed manually).
   if (!email || !token) {
     return (
-      <main className="auth-container">
-        <section className="auth-card">
-          <h1>Invalid Link</h1>
-          <p>
-            This password reset link is incomplete or invalid. Please
-            request a new one.
-          </p>
-          <p>
-            <Link to="/forgot-password">Request a new link</Link>
-          </p>
-        </section>
-      </main>
+      <AuthLayout
+        title="This link isn't valid"
+        subtitle="The password reset link is incomplete or has expired."
+        footer={
+          <Link to="/login" className="ams-link">Back to sign in</Link>
+        }
+      >
+        <Link to="/forgot-password" className="ams-primary ams-primary-link">
+          Request a new link
+        </Link>
+      </AuthLayout>
     );
   }
 
   return (
-    <main className="auth-container">
-      <section className="auth-card">
-        <h1>Set New Password</h1>
-        <p>Choose a new password for {email}.</p>
+    <AuthLayout
+      title="Set a new password"
+      subtitle={`Choose a new password for ${email}.`}
+      footer={
+        <>
+          Changed your mind?
+          <Link to="/login" className="ams-link">Back to sign in</Link>
+        </>
+      }
+    >
+      {message ? (
+        <div className="ams-auth-form">
+          <p className="ams-alert success" role="status">
+            {message} Taking you to sign in...
+          </p>
+          <Link to="/login" className="ams-primary ams-primary-link">
+            Sign in now
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="ams-auth-form">
+          <PasswordField
+            id="newPassword"
+            label="New password"
+            value={newPassword}
+            onChange={setNewPassword}
+            placeholder="Create a new password"
+            autoComplete="new-password"
+            hint="At least 12 characters, with a capital letter, a number and a symbol."
+          />
 
-        {message ? (
-          <>
-            <div className="success-message" role="status">
-              {message}
-            </div>
-            <p>
-              Redirecting to login...{" "}
-              <Link to="/login">Go now</Link>
+          <PasswordField
+            id="confirmPassword"
+            label="Confirm new password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            placeholder="Type it again"
+            autoComplete="new-password"
+          />
+
+          {error && (
+            <p className="ams-alert error" role="alert">
+              {error}{" "}
+              <Link to="/forgot-password" className="ams-link">Request a new link</Link>
             </p>
-          </>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="newPassword">New Password</label>
-              <input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 12 characters, with a capital letter, number, and special character"
-                required
-              />
-            </div>
+          )}
 
-            <div>
-              <label htmlFor="confirmPassword">
-                Confirm New Password
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm your new password"
-                required
-              />
-            </div>
-
-            {error && (
-              <div className="error-message" role="alert">
-                {error}
-              </div>
-            )}
-
-            <button type="submit" disabled={loading}>
-              {loading ? "Saving..." : "Set New Password"}
-            </button>
-
-            {error && (
-              <p>
-                Link expired?{" "}
-                <Link to="/forgot-password">Request a new one</Link>
-              </p>
-            )}
-          </form>
-        )}
-      </section>
-    </main>
+          <button type="submit" className="ams-primary" disabled={loading}>
+            {loading ? "Saving..." : "Save new password"}
+          </button>
+        </form>
+      )}
+    </AuthLayout>
   );
 }

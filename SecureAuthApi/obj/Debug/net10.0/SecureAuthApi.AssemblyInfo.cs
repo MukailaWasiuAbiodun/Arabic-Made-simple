@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SecureAuthApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+05980f2476955ffb42e2566894435e7f698006a5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6a18e5f014354282d57acba657afebdbfb5bd03b")]
 [assembly: System.Reflection.AssemblyProductAttribute("SecureAuthApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SecureAuthApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

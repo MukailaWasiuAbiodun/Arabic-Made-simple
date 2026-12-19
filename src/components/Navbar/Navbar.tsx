@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import "./navbar.css";
 import "./notifications.css";
-import logo from "../../assets/icons/logo.jpg";
+import logo from "../../assets/brand/ams-logo.svg";
 import searchIcon from "../../assets/icons/search-icon-png-29-white.png";
 import whitenotificationbell from "../../assets/icons/whitenotificationbell.png";
 import profileImage from "../../assets/icons/profileImage.jpg";
@@ -127,7 +127,14 @@ const Navbar = ({ newVideos = [], allVideos = [], onVideoClick }: NavbarProps) =
   return (
     <div className="navbar">
       <div ref={navRef} className="navbar-left">
-        <img src={logo} alt="logo" className="logo" />
+        <img
+          src={logo}
+          alt="Arabic Made Simple"
+          className="logo"
+          // Round brand logo: fixed square size so older navbar.css sizes can't stretch it.
+          style={{ width: 64, height: 64, objectFit: "contain", cursor: "pointer" }}
+          onClick={() => navigate("/")}
+        />
         <ul>
           <li onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</li>
           <li onClick={() => scrollToRow("grammar")}>Courses</li>
@@ -197,9 +204,19 @@ const Navbar = ({ newVideos = [], allVideos = [], onVideoClick }: NavbarProps) =
         </div>
 
         <div className="navbar-profile">
-          <img src={profileImage} alt="" className="profile" height={20} width={20} />
+          <img
+            src={profileImage}
+            alt="My profile"
+            title="My profile"
+            className="profile"
+            height={20}
+            width={20}
+            style={{ cursor: "pointer" }}
+            onClick={() => navigate("/profile")}
+          />
           <img src={caretDownWhiteIcon} alt="" className="caret" height={20} width={20} />
           <div className="dropdown">
+            <p onClick={() => navigate("/profile")}>My Profile</p>
             {user?.isAdmin && (
               <p onClick={() => navigate("/admin")}>Manage Videos</p>
             )}

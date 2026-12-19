@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { authService } from "../services/authService";
+import AuthLayout from "../components/AuthLayout/AuthLayout";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -33,49 +34,48 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="auth-container">
-      <section className="auth-card">
-        <h1>Forgot Password</h1>
-        <p>
-          Enter the email you registered with and we'll send you a
-          link to reset your password.
-        </p>
+    <AuthLayout
+      title="Forgot your password?"
+      subtitle="Enter the email you registered with and we'll send you a link to set a new one."
+      footer={
+        <>
+          Remembered it?
+          <Link to="/login" className="ams-link">Back to sign in</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="ams-auth-form">
+        <div className="ams-field">
+          <label htmlFor="email">Email address</label>
+          <input
+            id="email"
+            className="ams-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            required
+          />
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
-          </div>
+        {message && (
+          <p className="ams-alert success" role="status">
+            {message}
+          </p>
+        )}
 
-          {message && (
-            <div className="success-message" role="status">
-              {message}
-            </div>
-          )}
+        {error && (
+          <p className="ams-alert error" role="alert">
+            {error}
+          </p>
+        )}
 
-          {error && (
-            <div className="error-message" role="alert">
-              {error}
-            </div>
-          )}
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Sending..." : "Send Reset Link"}
-          </button>
-        </form>
-
-        <p>
-          Remembered your password?{" "}
-          <Link to="/login">Back to login</Link>
-        </p>
-      </section>
-    </main>
+        <button type="submit" className="ams-primary" disabled={loading}>
+          {loading ? "Sending..." : "Send reset link"}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }

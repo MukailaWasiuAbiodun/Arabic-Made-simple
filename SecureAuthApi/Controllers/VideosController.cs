@@ -20,15 +20,18 @@ public class VideosController : ControllerBase
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly VideoStorageService _storage;
+    private readonly ActivityService _activity;
 
     public VideosController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
-        VideoStorageService storage)
+        VideoStorageService storage,
+        ActivityService activity)
     {
         _db = db;
         _userManager = userManager;
         _storage = storage;
+        _activity = activity;
     }
 
     // ==========================================
@@ -122,6 +125,9 @@ public class VideosController : ControllerBase
                 title = "Unlock all videos to watch this lesson."
             });
         }
+
+        // Watch history for the profile page.
+        await _activity.RecordViewAsync(user.Id, video.Id, ct);
 
         return Ok(new
         {

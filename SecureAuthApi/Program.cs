@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Security.Claims;
 using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
@@ -158,6 +159,12 @@ builder.Services
 builder.Services.AddSingleton<ExternalTokenValidator>();
 
 // ==========================================
+// 2g. ACTIVITY TRACKING (PROFILE PAGE)
+// ==========================================
+
+builder.Services.AddScoped<ActivityService>();
+
+// ==========================================
 // 2c. RATE LIMITING (FORGOT / RESET PASSWORD)
 // ==========================================
 // 5 requests per IP every 15 minutes, to stop email flooding
@@ -220,6 +227,17 @@ builder.Services.ConfigureApplicationCookie(options =>
             StatusCodes.Status403Forbidden;
 
         return Task.CompletedTask;
+    };
+
+    // Every successful sign-in (password, register, Google, Apple) passes here:
+    // record it for the user's profile page.
+    options.Events.OnSignedIn = async context =>
+    {
+        var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return;
+
+        var activity = context.HttpContext.RequestServices.GetRequiredService<ActivityService>();
+        await activity.RecordLoginAsync(userId);
     };
 });
 

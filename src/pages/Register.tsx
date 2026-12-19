@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import SocialLogin from "../components/SocialLogin/SocialLogin";
+import AuthLayout from "../components/AuthLayout/AuthLayout";
+import PasswordField from "../components/AuthLayout/PasswordField";
 
 export default function Register() {
   const { register } = useAuth();
@@ -14,25 +16,6 @@ export default function Register() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  async function handleRegister(
-    fullName: string,
-    email: string,
-    password: string
-  ) {
-    try {
-      await register(fullName, email, password);
-      navigate("/", { replace: true });
-    } catch (error) {
-      console.error(error);
-
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Registration failed. Please try again."
-      );
-    }
-  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -51,89 +34,94 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await handleRegister(fullName, email, password);
+      await register(fullName, email, password);
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error(error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Registration failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="auth-container">
-      <section className="auth-card">
-        <h1>Create Account</h1>
-        <p>Register to access your account.</p>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Start learning Arabic today. Your first lesson is free."
+      footer={
+        <>
+          Already have an account?
+          <Link to="/login" className="ams-link">Sign in</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="ams-auth-form">
+        <div className="ams-field">
+          <label htmlFor="fullName">Full name</label>
+          <input
+            id="fullName"
+            className="ams-input"
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Your full name"
+            required
+          />
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="fullName">Full Name</label>
-            <input
-              id="fullName"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Enter your full name"
-              required
-            />
-          </div>
+        <div className="ams-field">
+          <label htmlFor="email">Email address</label>
+          <input
+            id="email"
+            className="ams-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            required
+          />
+        </div>
 
-          <div>
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
-          </div>
+        <PasswordField
+          id="password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="Create a password"
+          autoComplete="new-password"
+          hint="At least 12 characters, with a capital letter, a number and a symbol."
+        />
 
-          <div>
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a password at least 12 charcters long including at least one captal letter, number, and special character"
-              required
-            />
-          </div>
+        <PasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          placeholder="Type it again"
+          autoComplete="new-password"
+        />
 
-          <div>
+        {error && (
+          <p className="ams-alert error" role="alert">
+            {error}
+          </p>
+        )}
 
-            <label htmlFor="confirmPassword">
-              Confirm Password
-            </label>
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm your password"
-              required
-            />
-          </div>
+        <button type="submit" className="ams-primary" disabled={loading}>
+          {loading ? "Creating your account..." : "Create account"}
+        </button>
+      </form>
 
-          {error && (
-            <div className="error-message" role="alert">
-              {error}
-            </div>
-          )}
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Creating Account..." : "Register"}
-          </button>
-        </form>
-
-        {/* Continue with Google / Sign in with Apple */}
-        <SocialLogin />
-
-        <p>
-          Already have an account?{" "}
-          <Link to="/login">Login here</Link>
-        </p>
-      </section>
-    </main>
+      {/* Continue with Google / Sign in with Apple */}
+      <SocialLogin />
+    </AuthLayout>
   );
 }

@@ -11,6 +11,7 @@ import Home from "./pages/Home/Home";
 import Player from "./pages/Player/Player";
 import PaymentCallback from "./pages/PaymentCallback";
 import AdminVideos from "./pages/Admin/AdminVideos";
+import Profile from "./pages/Profile/Profile";
 
 
 function App() {
@@ -40,6 +41,9 @@ function App() {
 
             {/* Upload and manage your lesson videos (admins only, checked in the page and the API) */}
             <Route path="/admin" element={<AdminVideos />} />
+
+            {/* The signed-in user's details, payments and watch history */}
+            <Route path="/profile" element={<Profile />} />
 
             {/* Old protected page now goes to the landing page */}
             <Route path="/dashboard" element={<Navigate to="/" replace />} />

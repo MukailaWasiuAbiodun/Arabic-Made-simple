@@ -17,6 +17,8 @@ public class ApplicationDbContext
 
     public DbSet<Video> Videos => Set<Video>();
 
+    public DbSet<VideoView> VideoViews => Set<VideoView>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Must run first: it sets up all the Identity tables.
@@ -50,5 +52,22 @@ public class ApplicationDbContext
         video.Property(v => v.Section).HasMaxLength(40).IsRequired();
         video.Property(v => v.VideoKey).HasMaxLength(300).IsRequired();
         video.Property(v => v.ThumbnailKey).HasMaxLength(300);
+
+        var view = builder.Entity<VideoView>();
+
+        // One row per user per lesson.
+        view.HasIndex(v => new { v.UserId, v.VideoId }).IsUnique();
+        view.Property(v => v.UserId).HasMaxLength(450).IsRequired();
+
+        view.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(v => v.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Deleting a lesson also removes it from everyone's watch history.
+        view.HasOne<Video>()
+            .WithMany()
+            .HasForeignKey(v => v.VideoId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
